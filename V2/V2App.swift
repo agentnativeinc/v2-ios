@@ -1,32 +1,22 @@
-//
-//  V2App.swift
-//  V2
-//
-//  Created by Ansh Nanda on 3/25/26.
-//
-
 import SwiftUI
-import SwiftData
+import AVFoundation
 
 @main
 struct V2App: App {
-    var sharedModelContainer: ModelContainer = {
-        let schema = Schema([
-            Item.self,
-        ])
-        let modelConfiguration = ModelConfiguration(schema: schema, isStoredInMemoryOnly: false)
+    @State private var store = Store()
 
-        do {
-            return try ModelContainer(for: schema, configurations: [modelConfiguration])
-        } catch {
-            fatalError("Could not create ModelContainer: \(error)")
-        }
-    }()
+    init() {
+        try? AVAudioSession.sharedInstance().setCategory(.playback)
+        try? AVAudioSession.sharedInstance().setActive(true)
+        Fonts.register()
+    }
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            RootView()
+                .environment(store)
+                .preferredColorScheme(.dark)
+                .tint(V2.ink)
         }
-        .modelContainer(sharedModelContainer)
     }
 }
